@@ -26,6 +26,7 @@ class XueHuaFileOperationsPlugin : public flutter::Plugin {
 
  private:
   flutter::PluginRegistrarWindows *registrar_;
+  bool com_initialized_ = false;
 };
 
 }  // namespace xue_hua_file_operations

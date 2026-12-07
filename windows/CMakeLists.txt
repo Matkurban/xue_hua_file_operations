@@ -19,9 +19,33 @@ set(PLUGIN_NAME "xue_hua_file_operations_plugin")
 # Any new source files that you add to the plugin should be added here.
 list(APPEND PLUGIN_SOURCES
   "xue_hua_file_operations_plugin.cpp"
-  "camera_capture.cpp"
-  "camera_capture.h"
   "xue_hua_file_operations_plugin.h"
+  "utils/encoding_utils.cpp"
+  "utils/encoding_utils.h"
+  "utils/method_args.cpp"
+  "utils/method_args.h"
+  "utils/file_utils.cpp"
+  "utils/file_utils.h"
+  "dialogs/dialog_filter.cpp"
+  "dialogs/dialog_filter.h"
+  "dialogs/file_dialog_handler.cpp"
+  "dialogs/file_dialog_handler.h"
+  "gallery/gallery_saver.cpp"
+  "gallery/gallery_saver.h"
+  "system/system_actions.cpp"
+  "system/system_actions.h"
+  "camera/camera_status.h"
+  "camera/camera_options.h"
+  "camera/camera_result.h"
+  "camera/camera_event.h"
+  "camera/engine_callback.cpp"
+  "camera/engine_callback.h"
+  "camera/jpeg_reencoder.cpp"
+  "camera/jpeg_reencoder.h"
+  "camera/capture_session.cpp"
+  "camera/capture_session.h"
+  "camera/camera_capture.cpp"
+  "camera/camera_capture.h"
 )
 
 # Define the plugin library target. Its name must not be changed (see comment
@@ -46,8 +70,10 @@ target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
 
 # Source include directories and library dependencies. Add any plugin-specific
 # dependencies here.
-target_include_directories(${PLUGIN_NAME} INTERFACE
-  "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(${PLUGIN_NAME}
+  INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
+)
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin)
 target_link_libraries(${PLUGIN_NAME} PRIVATE ole32 shell32 uuid)
 # Camera capture: Media Foundation capture engine + WIC for JPEG post-processing.
@@ -63,29 +89,19 @@ set(xue_hua_file_operations_bundled_libraries
 )
 
 # === Tests ===
-# These unit tests can be run from a terminal after building the example, or
-# from Visual Studio after opening the generated solution file.
-
-# Only enable test builds when building the example (which sets this variable)
-# so that plugin clients aren't building the tests.
 if (${include_${PROJECT_NAME}_tests})
 set(TEST_RUNNER "${PROJECT_NAME}_test")
 enable_testing()
 
-# Add the Google Test dependency.
 include(FetchContent)
 FetchContent_Declare(
   googletest
   URL https://github.com/google/googletest/archive/v1.15.2.zip
 )
-# Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-# Disable install commands for gtest so it doesn't end up in the bundle.
 set(INSTALL_GTEST OFF CACHE BOOL "Disable installation of googletest" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-# The plugin's C API is not very useful for unit testing, so build the sources
-# directly into the test binary rather than using the DLL.
 add_executable(${TEST_RUNNER}
   test/xue_hua_file_operations_plugin_test.cpp
   ${PLUGIN_SOURCES}
@@ -96,13 +112,11 @@ target_link_libraries(${TEST_RUNNER} PRIVATE flutter_wrapper_plugin)
 target_link_libraries(${TEST_RUNNER} PRIVATE ole32 shell32 uuid mfplat mf mfuuid
   mfreadwrite strmiids windowscodecs propsys oleaut32 user32)
 target_link_libraries(${TEST_RUNNER} PRIVATE gtest_main gmock)
-# flutter_wrapper_plugin has link dependencies on the Flutter DLL.
 add_custom_command(TARGET ${TEST_RUNNER} POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
   "${FLUTTER_LIBRARY}" $<TARGET_FILE_DIR:${TEST_RUNNER}>
 )
 
-# Enable automatic test discovery.
 include(GoogleTest)
 gtest_discover_tests(${TEST_RUNNER})
 endif()

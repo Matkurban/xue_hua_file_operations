@@ -144,10 +144,14 @@ class MethodChannelXueHuaFileOperations extends XueHuaFileOperationsPlatform {
     Duration? maxDuration,
     bool withData = false,
   }) {
+    final int? maxDurationSeconds =
+        maxDuration != null && maxDuration > Duration.zero
+        ? (maxDuration.inMilliseconds + 999) ~/ 1000
+        : null;
     return _invokeCapture('captureVideo', <String, Object?>{
       'withData': withData,
       'preferredCamera': preferredCamera.wireName,
-      'maxDurationSeconds': ?maxDuration?.inSeconds,
+      'maxDurationSeconds': ?maxDurationSeconds,
     });
   }
 

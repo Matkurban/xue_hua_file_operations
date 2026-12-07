@@ -52,18 +52,18 @@ class XueHuaFileOperations {
       );
     }
     final radius = options.theme?.sheetCornerRadius;
-    if (radius != null && radius < 0) {
+    if (radius != null && (!radius.isFinite || radius < 0)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
-        message: 'sheetCornerRadius cannot be negative',
+        message: 'sheetCornerRadius must be a finite non-negative number',
         details: {'sheetCornerRadius': radius},
       );
     }
     final spacing = options.theme?.gridSpacing;
-    if (spacing != null && spacing < 0) {
+    if (spacing != null && (!spacing.isFinite || spacing < 0)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
-        message: 'gridSpacing cannot be negative',
+        message: 'gridSpacing must be a finite non-negative number',
         details: {'gridSpacing': spacing},
       );
     }
@@ -162,17 +162,17 @@ class XueHuaFileOperations {
     int? imageQuality,
     bool withData = false,
   }) {
-    if (maxWidth != null && maxWidth < 0) {
+    if (maxWidth != null && (!maxWidth.isFinite || maxWidth < 0)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
-        message: 'maxWidth cannot be negative',
+        message: 'maxWidth must be a finite non-negative number',
         details: {'maxWidth': maxWidth},
       );
     }
-    if (maxHeight != null && maxHeight < 0) {
+    if (maxHeight != null && (!maxHeight.isFinite || maxHeight < 0)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
-        message: 'maxHeight cannot be negative',
+        message: 'maxHeight must be a finite non-negative number',
         details: {'maxHeight': maxHeight},
       );
     }
@@ -209,7 +209,7 @@ class XueHuaFileOperations {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
         message: 'maxDuration cannot be negative',
-        details: {'maxDuration': maxDuration.inSeconds},
+        details: {'maxDurationMs': maxDuration.inMilliseconds},
       );
     }
     return _platform.captureVideo(
@@ -233,6 +233,22 @@ class XueHuaFileOperations {
     return _platform.pickDirectory(dialogTitle: dialogTitle);
   }
 
+  void _validateFileName(String fileName) {
+    final trimmed = fileName.trim();
+    if (trimmed.isEmpty ||
+        fileName.contains('/') ||
+        fileName.contains(r'\') ||
+        trimmed == '.' ||
+        trimmed == '..') {
+      throw FileOperationsException(
+        ErrorCode.invalidArgs,
+        message:
+            'fileName must be a non-empty file name without path separators',
+        details: {'fileName': fileName},
+      );
+    }
+  }
+
   /// Show a save-as dialog and write [bytes] or copy from [sourcePath].
   ///
   /// At least one of [bytes] / [sourcePath] is required. Returns `null` on cancel.
@@ -243,6 +259,7 @@ class XueHuaFileOperations {
     List<String>? allowedExtensions,
     String? dialogTitle,
   }) {
+    _validateFileName(fileName);
     if (bytes == null && (sourcePath == null || sourcePath.isEmpty)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,
@@ -270,6 +287,7 @@ class XueHuaFileOperations {
     GalleryMediaType? type,
     String? albumName,
   }) {
+    _validateFileName(fileName);
     if (bytes == null && (sourcePath == null || sourcePath.isEmpty)) {
       throw FileOperationsException(
         ErrorCode.invalidArgs,

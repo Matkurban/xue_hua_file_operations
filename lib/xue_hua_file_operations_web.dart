@@ -35,10 +35,23 @@ class XueHuaFileOperationsWeb extends XueHuaFileOperationsPlatform {
   }) {
     final parts = <String>[];
     if (allowedMimeTypes != null) {
-      parts.addAll(allowedMimeTypes);
+      for (final raw in allowedMimeTypes) {
+        final trimmed = raw.trim();
+        if (trimmed.isNotEmpty) {
+          parts.add(trimmed);
+        }
+      }
     }
     if (allowedExtensions != null) {
-      parts.addAll(allowedExtensions.map((e) => e.startsWith('.') ? e : '.$e'));
+      for (final raw in allowedExtensions) {
+        var trimmed = raw.trim();
+        while (trimmed.startsWith('.')) {
+          trimmed = trimmed.substring(1);
+        }
+        if (trimmed.isNotEmpty) {
+          parts.add('.$trimmed');
+        }
+      }
     }
     if (parts.isNotEmpty) return parts.join(',');
 
@@ -66,7 +79,8 @@ class XueHuaFileOperationsWeb extends XueHuaFileOperationsPlatform {
     final completer = Completer<List<web.File>>();
     final input = web.HTMLInputElement()
       ..type = 'file'
-      ..multiple = multiple;
+      ..multiple = multiple
+      ..style.display = 'none';
 
     if (accept.isNotEmpty) {
       input.accept = accept;
@@ -345,7 +359,7 @@ class XueHuaFileOperationsWeb extends XueHuaFileOperationsPlatform {
     web.document.body?.append(anchor);
     anchor.click();
     anchor.remove();
-    web.URL.revokeObjectURL(url);
+    Timer(const Duration(seconds: 1), () => web.URL.revokeObjectURL(url));
   }
 
   String _mimeForGallery(String fileName, GalleryMediaType type) {

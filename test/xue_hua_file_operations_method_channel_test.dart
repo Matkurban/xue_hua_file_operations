@@ -58,7 +58,7 @@ void main() {
   });
 
   test(
-    'captureVideo encodes maxDurationSeconds; null means cancelled',
+    'captureVideo encodes maxDurationSeconds (ceil sub-second, omit zero); null means cancelled',
     () async {
       late MethodCall captured;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -72,10 +72,26 @@ void main() {
       );
 
       expect(captured.method, 'captureVideo');
-      final args = captured.arguments as Map;
+      var args = captured.arguments as Map;
       expect(args['maxDurationSeconds'], 60);
       expect(args['preferredCamera'], 'rear');
       expect(file, isNull);
+
+      await platform.captureVideo(
+        maxDuration: const Duration(milliseconds: 500),
+      );
+      args = captured.arguments as Map;
+      expect(args['maxDurationSeconds'], 1);
+
+      await platform.captureVideo(
+        maxDuration: const Duration(milliseconds: 1500),
+      );
+      args = captured.arguments as Map;
+      expect(args['maxDurationSeconds'], 2);
+
+      await platform.captureVideo(maxDuration: Duration.zero);
+      args = captured.arguments as Map;
+      expect(args.containsKey('maxDurationSeconds'), isFalse);
     },
   );
 
@@ -138,12 +154,16 @@ void main() {
   test('media resize helpers', () {
     expect(mediaResizeNeeded(null, null, null), isFalse);
     expect(mediaResizeNeeded(100, null, null), isTrue);
+    expect(mediaResizeNeeded(100, null, 150), isTrue);
+    expect(mediaResizeNeeded(0, null, null), isFalse);
+    expect(mediaResizeNeeded(double.nan, double.infinity, null), isFalse);
     expect(mediaResizeNeeded(null, null, 50), isTrue);
     expect(mediaResizeNeeded(null, null, 150), isFalse);
     expect(downScaledSize(4000, 3000, 1000, null), (1000, 750));
     expect(downScaledSize(4000, 3000, 1000, 300), (400, 300));
     expect(downScaledSize(400, 300, 1000, 1000), (400, 300));
     expect(downScaledSize(400, 300, null, null), (400, 300));
+    expect(downScaledSize(400, 300, 0, double.nan), (400, 300));
   });
 
   test('pickFile encodes args and decodes map', () async {

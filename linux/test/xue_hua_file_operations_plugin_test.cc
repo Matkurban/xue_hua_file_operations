@@ -1,8 +1,8 @@
 #include <flutter_linux/flutter_linux.h>
 #include <gtest/gtest.h>
 
+#include "camera/camera_capture.h"
 #include "include/xue_hua_file_operations/xue_hua_file_operations_plugin.h"
-#include "camera_capture.h"
 #include "xue_hua_file_operations_plugin_private.h"
 
 namespace xue_hua_file_operations {

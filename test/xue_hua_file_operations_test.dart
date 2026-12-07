@@ -219,10 +219,20 @@ void main() {
       expect(mock.lastCapture?['preferredCamera'], CameraFacing.rear);
     });
 
-    test('capturePhoto rejects invalid arguments', () {
+    test('capturePhoto rejects invalid arguments including NaN and Infinity', () {
       for (final call in <Future<Object?> Function()>[
         () => XueHuaFileOperations.instance.capturePhoto(maxWidth: -1),
         () => XueHuaFileOperations.instance.capturePhoto(maxHeight: -1),
+        () => XueHuaFileOperations.instance.capturePhoto(maxWidth: double.nan),
+        () => XueHuaFileOperations.instance.capturePhoto(
+          maxWidth: double.infinity,
+        ),
+        () => XueHuaFileOperations.instance.capturePhoto(
+          maxHeight: double.nan,
+        ),
+        () => XueHuaFileOperations.instance.capturePhoto(
+          maxHeight: double.negativeInfinity,
+        ),
         () => XueHuaFileOperations.instance.capturePhoto(imageQuality: 101),
         () => XueHuaFileOperations.instance.capturePhoto(imageQuality: -1),
       ]) {
@@ -239,12 +249,30 @@ void main() {
       }
     });
 
-    test('captureVideo rejects negative maxDuration', () {
+    test('capturePhoto allows 0 for maxWidth / maxHeight', () async {
+      final file = await XueHuaFileOperations.instance.capturePhoto(
+        maxWidth: 0,
+        maxHeight: 0,
+      );
+      expect(file?.name, 'photo.jpg');
+      expect(mock.lastCapture?['maxWidth'], 0.0);
+      expect(mock.lastCapture?['maxHeight'], 0.0);
+    });
+
+    test('captureVideo rejects negative maxDuration with ms details', () {
       expect(
         () => XueHuaFileOperations.instance.captureVideo(
-          maxDuration: const Duration(seconds: -1),
+          maxDuration: const Duration(milliseconds: -500),
         ),
-        throwsA(isA<FileOperationsException>()),
+        throwsA(
+          isA<FileOperationsException>()
+              .having((e) => e.code, 'code', ErrorCode.invalidArgs)
+              .having(
+                (e) => (e.details as Map?)?['maxDurationMs'],
+                'maxDurationMs',
+                -500,
+              ),
+        ),
       );
     });
 
@@ -293,9 +321,29 @@ void main() {
           theme: MediaPickerTheme(sheetCornerRadius: -1),
         ),
       ),
+      () => XueHuaFileOperations.instance.pickFile(
+        mediaPickerOptions: const MediaPickerOptions(
+          theme: MediaPickerTheme(sheetCornerRadius: double.nan),
+        ),
+      ),
+      () => XueHuaFileOperations.instance.pickFile(
+        mediaPickerOptions: const MediaPickerOptions(
+          theme: MediaPickerTheme(sheetCornerRadius: double.infinity),
+        ),
+      ),
       () => XueHuaFileOperations.instance.pickFiles(
         mediaPickerOptions: const MediaPickerOptions(
           theme: MediaPickerTheme(gridSpacing: -2),
+        ),
+      ),
+      () => XueHuaFileOperations.instance.pickFiles(
+        mediaPickerOptions: const MediaPickerOptions(
+          theme: MediaPickerTheme(gridSpacing: double.nan),
+        ),
+      ),
+      () => XueHuaFileOperations.instance.pickFiles(
+        mediaPickerOptions: const MediaPickerOptions(
+          theme: MediaPickerTheme(gridSpacing: double.infinity),
         ),
       ),
     ]) {
@@ -317,6 +365,47 @@ void main() {
       () => XueHuaFileOperations.instance.saveFile(fileName: 'a.txt'),
       throwsA(isA<FileOperationsException>()),
     );
+  });
+
+  test('saveFile and saveToGallery reject invalid fileName', () {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    for (final badName in const [
+      '',
+      '   ',
+      '.',
+      '..',
+      'sub/a.jpg',
+      r'sub\a.jpg',
+      '../a.jpg',
+    ]) {
+      expect(
+        () => XueHuaFileOperations.instance.saveFile(
+          fileName: badName,
+          bytes: bytes,
+        ),
+        throwsA(
+          isA<FileOperationsException>().having(
+            (e) => e.code,
+            'code',
+            ErrorCode.invalidArgs,
+          ),
+        ),
+      );
+      expect(
+        () => XueHuaFileOperations.instance.saveToGallery(
+          fileName: badName,
+          bytes: bytes,
+          type: GalleryMediaType.image,
+        ),
+        throwsA(
+          isA<FileOperationsException>().having(
+            (e) => e.code,
+            'code',
+            ErrorCode.invalidArgs,
+          ),
+        ),
+      );
+    }
   });
 
   test('saveToGallery requires bytes or sourcePath', () async {

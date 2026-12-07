@@ -16,6 +16,7 @@ external JSObject? get _lastInput;
 extension on JSObject {
   external String? get accept;
   external String? get capture;
+  external String? get display;
 }
 
 /// Replaces `HTMLInputElement.click` so "the user" instantly picks a generated
@@ -27,6 +28,7 @@ void _fakeUserSelection({required bool video}) {
       window.__xueHuaLastInput = {
         accept: input.accept,
         capture: input.getAttribute('capture'),
+        display: input.style.display,
       };
       const finish = (file) => {
         const dt = new DataTransfer();
@@ -58,6 +60,8 @@ void _fakeUserSelection({required bool video}) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   final web = XueHuaFileOperationsWeb();
 
   test('capturePhoto sets capture=environment and returns original', () async {
@@ -67,6 +71,7 @@ void main() {
     expect(file!.hasBytes, isTrue);
     expect(_lastInput!.accept, 'image/*');
     expect(_lastInput!.capture, 'environment');
+    expect(_lastInput!.display, 'none');
     expect(_dimensions(file.bytes!), (400, 200));
   });
 
@@ -94,5 +99,32 @@ void main() {
 
   test('retrieveLostCapture is empty on web', () async {
     expect((await web.retrieveLostCapture()).isEmpty, isTrue);
+  });
+
+  test('pickFile filters blank MIME/extension entries and hides input', () async {
+    _eval('''
+      HTMLInputElement.prototype.click = function () {
+        const input = this;
+        window.__xueHuaLastInput = {
+          accept: input.accept,
+          capture: input.getAttribute('capture'),
+          display: input.style.display,
+        };
+        input.dispatchEvent(new Event('cancel'));
+      };
+    ''');
+    await web.pickFile(
+      type: FileType.image,
+      allowedMimeTypes: const ['', '   '],
+      allowedExtensions: const ['.', '  '],
+    );
+    expect(_lastInput!.accept, 'image/*');
+    expect(_lastInput!.display, 'none');
+
+    await web.pickFile(
+      type: FileType.any,
+      allowedExtensions: const [' pdf ', '.', ''],
+    );
+    expect(_lastInput!.accept, '.pdf');
   });
 }

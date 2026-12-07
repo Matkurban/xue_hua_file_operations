@@ -7,7 +7,7 @@
 #include <optional>
 #include <string>
 
-#include "camera_capture.h"
+#include "camera/camera_capture.h"
 #include "xue_hua_file_operations_plugin.h"
 
 namespace xue_hua_file_operations {
