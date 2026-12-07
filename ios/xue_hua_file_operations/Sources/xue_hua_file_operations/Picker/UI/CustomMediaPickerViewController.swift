@@ -126,6 +126,11 @@ internal final class CustomMediaPickerViewController: UIViewController,
         }
     }
 
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        updateCollectionInsets()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let newHeight = view.bounds.height
@@ -139,8 +144,8 @@ internal final class CustomMediaPickerViewController: UIViewController,
             } else if !isDismissing {
                 applySheetOffset(wasExpanded ? 0 : collapsedTopOffset)
             }
-            updateCollectionInsets()
         }
+        updateCollectionInsets()
     }
 
     override func viewDidAppear(_ animated: Bool) {

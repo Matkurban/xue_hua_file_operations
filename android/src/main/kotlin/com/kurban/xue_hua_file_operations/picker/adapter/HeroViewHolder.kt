@@ -82,6 +82,7 @@ internal class HeroViewHolder(
     }
 
     fun bind(currentItems: List<MediaItem>) {
+        cameraTile.startPreview()
         for (idx in rightTiles.indices) {
             rightTiles[idx].bind(currentItems.getOrNull(idx), idx)
         }

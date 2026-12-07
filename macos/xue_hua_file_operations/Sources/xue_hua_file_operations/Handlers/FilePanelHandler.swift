@@ -233,11 +233,16 @@ internal final class FilePanelHandler {
                         ])
                         return
                     }
-                    let tempURL = url.deletingLastPathComponent()
-                        .appendingPathComponent(".xue_hua_save_\(UUID().uuidString)")
+                    let replacementDir = try FileManager.default.url(
+                        for: .itemReplacementDirectory,
+                        in: .userDomainMask,
+                        appropriateFor: url,
+                        create: true
+                    )
                     defer {
-                        try? FileManager.default.removeItem(at: tempURL)
+                        try? FileManager.default.removeItem(at: replacementDir)
                     }
+                    let tempURL = replacementDir.appendingPathComponent(url.lastPathComponent)
                     try FileManager.default.copyItem(at: source, to: tempURL)
                     _ = try FileManager.default.replaceItemAt(url, withItemAt: tempURL)
                 }

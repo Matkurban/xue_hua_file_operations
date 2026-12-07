@@ -160,24 +160,36 @@ class CameraPreviewTileView @JvmOverloads constructor(
     }
 
     fun startPreview() {
-        isStarted = true
         val hasPermission = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.CAMERA,
         ) == PackageManager.PERMISSION_GRANTED
         if (!hasPermission) {
+            synchronized(stateLock) {
+                isStarted = false
+            }
             showFallbackOnMain()
             return
         }
-        fallbackContainer.visibility = GONE
-        badgeContainer.visibility = VISIBLE
-        if (textureView.isAvailable) {
+        val alreadyActive = synchronized(stateLock) {
+            isStarted = true
+            cameraDevice != null || isOpening
+        }
+        if (fallbackContainer.visibility != GONE) {
+            fallbackContainer.visibility = GONE
+        }
+        if (badgeContainer.visibility != VISIBLE) {
+            badgeContainer.visibility = VISIBLE
+        }
+        if (!alreadyActive && textureView.isAvailable) {
             openCameraIfPermitted(textureView.width, textureView.height)
         }
     }
 
     fun stopPreview() {
-        isStarted = false
+        synchronized(stateLock) {
+            isStarted = false
+        }
         closeCamera()
     }
 
@@ -356,6 +368,7 @@ class CameraPreviewTileView @JvmOverloads constructor(
                         session.close()
                     } catch (_: Exception) {
                     }
+                    closeCamera()
                     showFallbackOnMain()
                 }
             }
@@ -469,7 +482,9 @@ class CameraPreviewTileView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        isStarted = false
+        synchronized(stateLock) {
+            isStarted = false
+        }
         closeCamera()
     }
 }

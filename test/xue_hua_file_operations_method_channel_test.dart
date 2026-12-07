@@ -78,6 +78,18 @@ void main() {
       expect(file, isNull);
 
       await platform.captureVideo(
+        maxDuration: const Duration(microseconds: 1),
+      );
+      args = captured.arguments as Map;
+      expect(args['maxDurationSeconds'], 1);
+
+      await platform.captureVideo(
+        maxDuration: const Duration(microseconds: 500),
+      );
+      args = captured.arguments as Map;
+      expect(args['maxDurationSeconds'], 1);
+
+      await platform.captureVideo(
         maxDuration: const Duration(milliseconds: 500),
       );
       args = captured.arguments as Map;

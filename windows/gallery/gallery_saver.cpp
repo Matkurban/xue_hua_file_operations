@@ -23,7 +23,12 @@ std::filesystem::path UniqueDestPath(const std::filesystem::path &dir,
                                      const std::wstring &file_name) {
   std::error_code ec;
   std::filesystem::path dest = dir / file_name;
-  if (!std::filesystem::exists(dest, ec) && !ec) {
+  bool exists = std::filesystem::exists(dest, ec);
+  if (ec) {
+    throw std::filesystem::filesystem_error("Failed to check destination path",
+                                            dest, ec);
+  }
+  if (!exists) {
     return dest;
   }
   const auto stem = dest.stem().wstring();
@@ -31,7 +36,12 @@ std::filesystem::path UniqueDestPath(const std::filesystem::path &dir,
   for (int i = 1;; ++i) {
     auto candidate = dir / (stem + L"_" + std::to_wstring(i) + ext);
     ec.clear();
-    if (!std::filesystem::exists(candidate, ec) && !ec) {
+    exists = std::filesystem::exists(candidate, ec);
+    if (ec) {
+      throw std::filesystem::filesystem_error(
+          "Failed to check destination path", candidate, ec);
+    }
+    if (!exists) {
       return candidate;
     }
   }
