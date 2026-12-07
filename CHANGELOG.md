@@ -1,5 +1,28 @@
 ## Unreleased
 
+## 1.7.0
+
+* **6-platform stability & bugfix release with modular native architecture refactoring** (100% compatible with existing public Dart APIs, `ErrorCode` wire protocol, and native plugin entry points).
+* **Native architecture refactoring (strict one-named-type-per-file):** decompose monolithic plugin, picker, preview, and camera sources into layered platform directories (`models/`, `handlers/`, `camera/`, `gallery/`, `picker/{model,repository,adapter,ui}/`, `dialogs/`, `system/`, `utils/`) across Android (34 `.kt` files), iOS (22 `.swift` files), macOS (8 `.swift` files), Windows (29 `.h`/`.cpp` files), and Linux (25 `.h`/`.cc` files), with synchronized `CMakeLists.txt` and Swift Package Manager (`Package.swift`) manifests.
+* **Dart & Web:**
+  * Reject `NaN` / `Infinity` in `MediaPickerOptions` (`sheetCornerRadius`, `gridSpacing`) and `capturePhoto` (`maxWidth`, `maxHeight`) with `ErrorCode.invalidArgs`; fix `mediaResizeNeeded` so valid width/height limits are never masked by out-of-range quality values.
+  * Validate `fileName` in `saveFile` and `saveToGallery` to reject empty strings, `.` / `..`, and path separators (`/` / `\`).
+  * Round positive sub-second and sub-millisecond `captureVideo` `maxDuration` values up to at least 1 second (microsecond-accurate ceiling) and omit `maxDurationSeconds` when `Duration.zero`.
+  * Hide temporary Web `<input type="file">` elements, guard `change`/`cancel` settlement, filter blank MIME/extension entries in `_acceptFor`, and initialize `TestWidgetsFlutterBinding` in Chrome web tests to avoid discarded `flutter/lifecycle` channel messages.
+* **Android:**
+  * Fix `HeroViewHolder` recycling so `CameraPreviewTileView` restarts live Camera2 preview idempotently and thread-safely under `stateLock`; release `CameraDevice`, `Surface`, and `HandlerThread` in `onConfigureFailed`.
+  * Replace deprecated `ExifInterface.TAG_ISO_SPEED_RATINGS` with `ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY` and honor EXIF 90°/270° rotation when applying `maxWidth` / `maxHeight` constraints.
+  * Harden filename/album sanitization in `GallerySaver`, lowercase extension MIME lookups, and migrate `android/build.gradle.kts` and `example/android/gradle.properties` to AGP 9 built-in Kotlin and the new DSL (`java.directories.add`, `kotlin-test-junit5`) with zero Gradle/Kotlin deprecation warnings.
+* **iOS:**
+  * Override `viewSafeAreaInsetsDidChange()` and refresh `collectionView.contentInset` on layout updates in `CustomMediaPickerViewController` so `.limited` banners and bottom insets adapt immediately on notched/Dynamic Island devices.
+  * Add finite-number guards for sheet corner radius, harden filename sanitization and temp file handling in `saveFile`, and modularize PhotoKit, camera capture, and custom picker components.
+* **macOS:**
+  * Fix App Sandbox `EPERM` failures in `saveFile` (when copying from `sourcePath`) by staging into `FileManager.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true)` before calling `replaceItemAt`, and link `Photos` explicitly in `Package.swift`.
+* **Windows:**
+  * Mark `EngineCallback` `final` to eliminate Clang `-Wdelete-non-abstract-non-virtual-dtor` errors, include `<wincodec.h>` in `capture_session.cpp`, and fix potential infinite loops in `UniqueDestPath` when `std::filesystem::exists` returns a non-zero `error_code`.
+* **Linux:**
+  * Enable `cxx_std_17` on `${PLUGIN_NAME}` and `${TEST_RUNNER}` in `linux/CMakeLists.txt` for `<optional>` compatibility alongside `-Wall -Werror`.
+
 ## 1.6.0
 
 * **Customizable native mobile media picker.** Add `MediaPickerMode` (`system` / `custom`), `MediaPickerOptions`, `MediaPickerTheme`, and `MediaPickerStrings`, accepted as an optional `mediaPickerOptions` parameter on `pickFile` and `pickFiles`.
