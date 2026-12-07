@@ -219,35 +219,38 @@ void main() {
       expect(mock.lastCapture?['preferredCamera'], CameraFacing.rear);
     });
 
-    test('capturePhoto rejects invalid arguments including NaN and Infinity', () {
-      for (final call in <Future<Object?> Function()>[
-        () => XueHuaFileOperations.instance.capturePhoto(maxWidth: -1),
-        () => XueHuaFileOperations.instance.capturePhoto(maxHeight: -1),
-        () => XueHuaFileOperations.instance.capturePhoto(maxWidth: double.nan),
-        () => XueHuaFileOperations.instance.capturePhoto(
-          maxWidth: double.infinity,
-        ),
-        () => XueHuaFileOperations.instance.capturePhoto(
-          maxHeight: double.nan,
-        ),
-        () => XueHuaFileOperations.instance.capturePhoto(
-          maxHeight: double.negativeInfinity,
-        ),
-        () => XueHuaFileOperations.instance.capturePhoto(imageQuality: 101),
-        () => XueHuaFileOperations.instance.capturePhoto(imageQuality: -1),
-      ]) {
-        expect(
-          call,
-          throwsA(
-            isA<FileOperationsException>().having(
-              (e) => e.code,
-              'code',
-              ErrorCode.invalidArgs,
-            ),
+    test(
+      'capturePhoto rejects invalid arguments including NaN and Infinity',
+      () {
+        for (final call in <Future<Object?> Function()>[
+          () => XueHuaFileOperations.instance.capturePhoto(maxWidth: -1),
+          () => XueHuaFileOperations.instance.capturePhoto(maxHeight: -1),
+          () =>
+              XueHuaFileOperations.instance.capturePhoto(maxWidth: double.nan),
+          () => XueHuaFileOperations.instance.capturePhoto(
+            maxWidth: double.infinity,
           ),
-        );
-      }
-    });
+          () =>
+              XueHuaFileOperations.instance.capturePhoto(maxHeight: double.nan),
+          () => XueHuaFileOperations.instance.capturePhoto(
+            maxHeight: double.negativeInfinity,
+          ),
+          () => XueHuaFileOperations.instance.capturePhoto(imageQuality: 101),
+          () => XueHuaFileOperations.instance.capturePhoto(imageQuality: -1),
+        ]) {
+          expect(
+            call,
+            throwsA(
+              isA<FileOperationsException>().having(
+                (e) => e.code,
+                'code',
+                ErrorCode.invalidArgs,
+              ),
+            ),
+          );
+        }
+      },
+    );
 
     test('capturePhoto allows 0 for maxWidth / maxHeight', () async {
       final file = await XueHuaFileOperations.instance.capturePhoto(

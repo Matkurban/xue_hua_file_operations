@@ -77,9 +77,7 @@ void main() {
       expect(args['preferredCamera'], 'rear');
       expect(file, isNull);
 
-      await platform.captureVideo(
-        maxDuration: const Duration(microseconds: 1),
-      );
+      await platform.captureVideo(maxDuration: const Duration(microseconds: 1));
       args = captured.arguments as Map;
       expect(args['maxDurationSeconds'], 1);
 

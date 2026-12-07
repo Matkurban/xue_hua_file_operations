@@ -101,8 +101,10 @@ void main() {
     expect((await web.retrieveLostCapture()).isEmpty, isTrue);
   });
 
-  test('pickFile filters blank MIME/extension entries and hides input', () async {
-    _eval('''
+  test(
+    'pickFile filters blank MIME/extension entries and hides input',
+    () async {
+      _eval('''
       HTMLInputElement.prototype.click = function () {
         const input = this;
         window.__xueHuaLastInput = {
@@ -113,18 +115,19 @@ void main() {
         input.dispatchEvent(new Event('cancel'));
       };
     ''');
-    await web.pickFile(
-      type: FileType.image,
-      allowedMimeTypes: const ['', '   '],
-      allowedExtensions: const ['.', '  '],
-    );
-    expect(_lastInput!.accept, 'image/*');
-    expect(_lastInput!.display, 'none');
+      await web.pickFile(
+        type: FileType.image,
+        allowedMimeTypes: const ['', '   '],
+        allowedExtensions: const ['.', '  '],
+      );
+      expect(_lastInput!.accept, 'image/*');
+      expect(_lastInput!.display, 'none');
 
-    await web.pickFile(
-      type: FileType.any,
-      allowedExtensions: const [' pdf ', '.', ''],
-    );
-    expect(_lastInput!.accept, '.pdf');
-  });
+      await web.pickFile(
+        type: FileType.any,
+        allowedExtensions: const [' pdf ', '.', ''],
+      );
+      expect(_lastInput!.accept, '.pdf');
+    },
+  );
 }
