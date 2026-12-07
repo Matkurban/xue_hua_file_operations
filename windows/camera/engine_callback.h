@@ -16,7 +16,7 @@ inline constexpr UINT kCameraEventMessage = WM_APP + 1;
 
 // Receives Media Foundation capture engine asynchronous events and forwards
 // them to the preview window's thread.
-class EngineCallback : public IMFCaptureEngineOnEventCallback {
+class EngineCallback final : public IMFCaptureEngineOnEventCallback {
  public:
   EngineCallback() = default;
 
