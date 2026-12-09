@@ -27,10 +27,10 @@ internal class GalleryPermissionHandler {
         val requested = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_WRITE_STORAGE_REQUESTED, false)
         val showRationale = activity != null &&
-            ActivityCompat.shouldShowRequestPermissionRationale(
-                activity,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            )
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                )
         return if (!requested || showRationale) "denied" else "permanentlyDenied"
     }
 
@@ -49,10 +49,12 @@ internal class GalleryPermissionHandler {
                         Manifest.permission.READ_MEDIA_IMAGES,
                         Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
                     )
+
                     "video" -> arrayOf(
                         Manifest.permission.READ_MEDIA_VIDEO,
                         Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
                     )
+
                     else -> arrayOf(
                         Manifest.permission.READ_MEDIA_IMAGES,
                         Manifest.permission.READ_MEDIA_VIDEO,
@@ -60,6 +62,7 @@ internal class GalleryPermissionHandler {
                     )
                 }
             }
+
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
                 when (mediaType) {
                     "image" -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
@@ -70,6 +73,7 @@ internal class GalleryPermissionHandler {
                     )
                 }
             }
+
             else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
     }
@@ -98,6 +102,7 @@ internal class GalleryPermissionHandler {
                 }
                 MediaReadAccess.DENIED
             }
+
             else -> {
                 if (granted(Manifest.permission.READ_EXTERNAL_STORAGE)) MediaReadAccess.FULL
                 else MediaReadAccess.DENIED

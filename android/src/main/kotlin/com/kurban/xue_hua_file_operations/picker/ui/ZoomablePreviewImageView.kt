@@ -12,7 +12,7 @@ import android.widget.ImageView
  * Lightweight pinch-to-zoom & double-tap zoom ImageView for full-screen
  * preview that yields horizontal swipes to the parent RecyclerView at 1x zoom.
  */
-@SuppressLint("ClickableViewAccessibility")
+@SuppressLint("ClickableViewAccessibility", "ViewConstructor")
 internal class ZoomablePreviewImageView(
     context: Context,
     private val onSingleTap: () -> Unit,

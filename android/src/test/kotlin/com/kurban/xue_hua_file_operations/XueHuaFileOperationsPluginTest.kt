@@ -51,13 +51,24 @@ internal class XueHuaFileOperationsPluginTest {
 
     @Test
     fun captureImageResizer_handlesZeroNaNAndSubPixelLimits() {
-        assertEquals(4000 to 3000, CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 0.0, 0.0))
         assertEquals(
-            4000 to 3000,
-            CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, Double.NaN, Double.POSITIVE_INFINITY),
+            CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 0.0, 0.0),
+            4000 to 3000
         )
-        assertEquals(1 to 1, CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 0.4, null))
-        assertEquals(1000 to 750, CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 1000.0, null))
+        assertEquals(
+            CaptureImageResizer.calculateTargetSize(
+                4000.0,
+                3000.0,
+                Double.NaN,
+                Double.POSITIVE_INFINITY
+            ),
+            4000 to 3000,
+        )
+        assertEquals(CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 0.4, null), 1 to 1)
+        assertEquals(
+            CaptureImageResizer.calculateTargetSize(4000.0, 3000.0, 1000.0, null),
+            1000 to 750
+        )
         assertEquals(1, CaptureImageResizer.calculateSampleSize(4000, 3000, 0, 0))
         assertEquals(4, CaptureImageResizer.calculateSampleSize(4000, 3000, 1000, 750))
     }

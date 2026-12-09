@@ -414,7 +414,8 @@ class CameraPreviewTileView @JvmOverloads constructor(
         val centerY = viewRect.centerY()
 
         if (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) {
-            val bufferRect = RectF(0f, 0f, previewSize.height.toFloat(), previewSize.width.toFloat())
+            val bufferRect =
+                RectF(0f, 0f, previewSize.height.toFloat(), previewSize.width.toFloat())
             bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
             matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
             val scale = maxOf(

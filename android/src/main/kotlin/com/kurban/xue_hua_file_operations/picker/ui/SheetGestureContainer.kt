@@ -15,6 +15,7 @@ import kotlin.math.roundToInt
  * Unified nested-scroll gesture container that coordinates vertical sheet
  * dragging with RecyclerView scrolling seamlessly in both directions.
  */
+@SuppressLint("ViewConstructor")
 internal class SheetGestureContainer(
     context: Context,
     private val isDismissingProvider: () -> Boolean,
@@ -160,6 +161,7 @@ internal class SheetGestureContainer(
                     onDismissAnimated()
                 }
             }
+
             offset < half * 0.5f -> onAnimateToOffset(0f)
             offset <= half + screenHeight * 0.17f -> onAnimateToOffset(half)
             else -> onDismissAnimated()

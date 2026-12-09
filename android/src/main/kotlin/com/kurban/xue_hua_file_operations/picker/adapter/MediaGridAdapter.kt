@@ -93,7 +93,8 @@ internal class MediaGridAdapter(
         } else if (holder is CellViewHolder) {
             val itemIdx = adapterPositionToItemIndex(position)
             val item = items.getOrNull(itemIdx)
-            val col = (if (hasHeroCameraHeader()) position - 1 else position) % config.crossAxisCount
+            val col =
+                (if (hasHeroCameraHeader()) position - 1 else position) % config.crossAxisCount
             val lp = holder.tileView.layoutParams as RecyclerView.LayoutParams
             lp.marginEnd = if (col < config.crossAxisCount - 1) spacingPx else 0
             holder.tileView.layoutParams = lp

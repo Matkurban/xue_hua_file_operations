@@ -1,4 +1,6 @@
-## Unreleased
+## 1.7.1
+
+* format Kotlin code and update Mockito version
 
 ## 1.7.0
 

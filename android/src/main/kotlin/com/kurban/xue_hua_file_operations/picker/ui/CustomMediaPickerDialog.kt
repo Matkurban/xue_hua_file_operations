@@ -925,7 +925,9 @@ class CustomMediaPickerDialog(
         recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 val range =
-                    (rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent()).coerceAtLeast(1)
+                    (rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent()).coerceAtLeast(
+                        1
+                    )
                 val offset = rv.computeVerticalScrollOffset()
                 val fraction = (offset.toFloat() / range.toFloat()).coerceIn(0f, 1f)
                 val showThumb =

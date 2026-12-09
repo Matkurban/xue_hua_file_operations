@@ -27,7 +27,11 @@ internal class CameraCaptureHandler {
 
     fun createTempCaptureFile(ctx: Context, isVideo: Boolean): File {
         val dir = File(ctx.cacheDir, CaptureImageResizer.CAPTURE_DIR).apply { mkdirs() }
-        return File.createTempFile(UUID.randomUUID().toString(), if (isVideo) ".mp4" else ".jpg", dir)
+        return File.createTempFile(
+            UUID.randomUUID().toString(),
+            if (isVideo) ".mp4" else ".jpg",
+            dir
+        )
     }
 
     fun isCameraPermissionDeclared(ctx: Context): Boolean {

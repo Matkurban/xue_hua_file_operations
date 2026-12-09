@@ -70,7 +70,7 @@ class XueHuaFileOperationsPlugin :
     private var readMediaPermissionsLauncher: ActivityResultLauncher<Array<String>>? = null
     private var pickVisualMediaLauncher: ActivityResultLauncher<PickVisualMediaRequest>? = null
     private var pickMultipleVisualMediaLauncher:
-        ActivityResultLauncher<PickVisualMediaRequest>? = null
+            ActivityResultLauncher<PickVisualMediaRequest>? = null
     private var captureLauncher: ActivityResultLauncher<Intent>? = null
     private var cameraPermissionLauncher: ActivityResultLauncher<String>? = null
 
@@ -99,10 +99,20 @@ class XueHuaFileOperationsPlugin :
             "saveFile" -> saveFile(call, result)
             "saveToGallery" -> saveToGallery(call, result)
             "galleryPermissionStatus" ->
-                result.success(galleryPermissionHandler.galleryPermissionWireName(activity, applicationContext))
+                result.success(
+                    galleryPermissionHandler.galleryPermissionWireName(
+                        activity,
+                        applicationContext
+                    )
+                )
+
             "requestGalleryPermission" -> requestGalleryPermission(result)
             "openFile" -> fileOpenHandler.openFile(activity, call, result)
-            "openAppSettings" -> fileOpenHandler.openAppSettings(activity ?: applicationContext, result)
+            "openAppSettings" -> fileOpenHandler.openAppSettings(
+                activity ?: applicationContext,
+                result
+            )
+
             "capturePhoto" -> capture(call, result, isVideo = false)
             "captureVideo" -> capture(call, result, isVideo = true)
             "retrieveLostCapture" -> retrieveLostCapture(result)
@@ -124,7 +134,7 @@ class XueHuaFileOperationsPlugin :
             result.error(
                 "unsupported",
                 "Host Activity must extend FlutterFragmentActivity (ComponentActivity) " +
-                    "to use file pickers",
+                        "to use file pickers",
                 null,
             )
             return null
@@ -332,7 +342,13 @@ class XueHuaFileOperationsPlugin :
 
     private fun pickFile(call: MethodCall, result: Result) {
         val withData = call.argument<Boolean>("withData") ?: false
-        if (testHooks.tryPickHook(multiple = false, withData = withData, maxFiles = null, result = result)) {
+        if (testHooks.tryPickHook(
+                multiple = false,
+                withData = withData,
+                maxFiles = null,
+                result = result
+            )
+        ) {
             return
         }
         val act = ensureActivity(result) ?: return
@@ -349,7 +365,13 @@ class XueHuaFileOperationsPlugin :
     private fun pickFiles(call: MethodCall, result: Result) {
         val withData = call.argument<Boolean>("withData") ?: false
         val maxFiles = call.argument<Int>("maxFiles")
-        if (testHooks.tryPickHook(multiple = true, withData = withData, maxFiles = maxFiles, result = result)) {
+        if (testHooks.tryPickHook(
+                multiple = true,
+                withData = withData,
+                maxFiles = maxFiles,
+                result = result
+            )
+        ) {
             return
         }
         val act = ensureActivity(result) ?: return
@@ -396,7 +418,8 @@ class XueHuaFileOperationsPlugin :
         pendingSaveSourcePath = sourcePath
         pendingSaveFileName = fileName
 
-        val mime = fileSaveHandler.guessMime(fileName, call.argument<List<String>>("allowedExtensions"))
+        val mime =
+            fileSaveHandler.guessMime(fileName, call.argument<List<String>>("allowedExtensions"))
         safeLaunchPending(
             launcher = createDocumentLauncher,
             input = mime to fileName,
@@ -449,7 +472,7 @@ class XueHuaFileOperationsPlugin :
                     launcher = writeStoragePermissionLauncher,
                     input = Manifest.permission.WRITE_EXTERNAL_STORAGE,
                     unsupportedMessage = "Host Activity must extend FlutterFragmentActivity (ComponentActivity) " +
-                        "to request storage permission",
+                            "to request storage permission",
                 )
                 return
             }
@@ -487,7 +510,7 @@ class XueHuaFileOperationsPlugin :
             launcher = writeStoragePermissionLauncher,
             input = Manifest.permission.WRITE_EXTERNAL_STORAGE,
             unsupportedMessage = "Host Activity must extend FlutterFragmentActivity (ComponentActivity) " +
-                "to request storage permission",
+                    "to request storage permission",
         )
     }
 
@@ -534,7 +557,10 @@ class XueHuaFileOperationsPlugin :
             pendingResult = null
             res?.success(
                 if (granted) "granted"
-                else galleryPermissionHandler.galleryPermissionWireName(activity, applicationContext),
+                else galleryPermissionHandler.galleryPermissionWireName(
+                    activity,
+                    applicationContext
+                ),
             )
             return
         }

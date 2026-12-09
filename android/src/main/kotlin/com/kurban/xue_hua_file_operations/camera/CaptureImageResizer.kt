@@ -81,9 +81,9 @@ internal class CaptureImageResizer(private val context: Context) {
                 ExifInterface.ORIENTATION_NORMAL,
             )
             orientation == ExifInterface.ORIENTATION_ROTATE_90 ||
-                orientation == ExifInterface.ORIENTATION_ROTATE_270 ||
-                orientation == ExifInterface.ORIENTATION_TRANSPOSE ||
-                orientation == ExifInterface.ORIENTATION_TRANSVERSE
+                    orientation == ExifInterface.ORIENTATION_ROTATE_270 ||
+                    orientation == ExifInterface.ORIENTATION_TRANSPOSE ||
+                    orientation == ExifInterface.ORIENTATION_TRANSVERSE
         } catch (_: Exception) {
             false
         }
@@ -118,7 +118,7 @@ internal class CaptureImageResizer(private val context: Context) {
             var height = if (validH != null) min(originalHeight, validH) else originalHeight
 
             val downscale = (validW != null && validW < originalWidth) ||
-                (validH != null && validH < originalHeight)
+                    (validH != null && validH < originalHeight)
             if (downscale) {
                 val widthForMaxHeight = height * aspectRatio
                 val heightForMaxWidth = width / aspectRatio

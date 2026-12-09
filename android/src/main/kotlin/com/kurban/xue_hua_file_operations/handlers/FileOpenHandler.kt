@@ -61,6 +61,7 @@ internal class FileOpenHandler(
                 path.startsWith("content://") -> {
                     directUri = path.toUri()
                 }
+
                 path.startsWith("file://") -> {
                     val pathFromUri = path.toUri().path
                     if (!pathFromUri.isNullOrEmpty()) {
@@ -76,6 +77,7 @@ internal class FileOpenHandler(
                         return
                     }
                 }
+
                 else -> {
                     val file = File(path)
                     if (file.exists()) {
@@ -102,6 +104,7 @@ internal class FileOpenHandler(
                         }
                     }
                 }
+
                 !identifier.contains("://") -> {
                     val file = File(identifier)
                     if (file.exists()) {
@@ -111,6 +114,7 @@ internal class FileOpenHandler(
                         return
                     }
                 }
+
                 else -> {
                     directUri = identifier.toUri()
                 }
@@ -134,6 +138,7 @@ internal class FileOpenHandler(
                     return
                 }
             }
+
             directUri != null -> directUri
             else -> {
                 result.error("not_found", "File not found: ${path ?: identifier}", null)

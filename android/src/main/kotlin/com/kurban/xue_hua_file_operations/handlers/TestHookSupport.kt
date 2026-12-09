@@ -151,6 +151,7 @@ internal class TestHookSupport(
             !path.isNullOrEmpty() -> path
             !identifier.isNullOrEmpty() && identifier.startsWith("file://") ->
                 identifier.removePrefix("file://")
+
             !identifier.isNullOrEmpty() && !identifier.contains("://") -> identifier
             else -> null
         }

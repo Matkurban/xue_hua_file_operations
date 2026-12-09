@@ -456,7 +456,7 @@ class CustomMediaPreviewDialog(
             -1
         }
         val limitReached = config.multiple && config.maxFiles != null &&
-            selectedItems.size >= config.maxFiles && selIdx < 0
+                selectedItems.size >= config.maxFiles && selIdx < 0
 
         val density = context.resources.displayMetrics.density
         if (selIdx >= 0) {

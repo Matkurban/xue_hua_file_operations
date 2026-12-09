@@ -1,5 +1,6 @@
 package com.kurban.xue_hua_file_operations.picker.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PorterDuff
@@ -21,6 +22,7 @@ import kotlin.math.roundToInt
  * Reusable media thumbnail cell view that keeps its ImageView and badge
  * views allocated across binds so toggling selection never flickers.
  */
+@SuppressLint("ViewConstructor")
 internal class MediaTileView(
     context: Context,
     private val config: CustomMediaPickerConfig,
@@ -152,12 +154,13 @@ internal class MediaTileView(
         refreshBadgeOnly()
     }
 
+    @SuppressLint("SetTextI18n")
     fun refreshBadgeOnly() {
         val item = boundItem ?: return
         val selected = selectedItemsProvider()
         val selIdx = selected.indexOfFirst { it.id == item.id }
         val isLimitDisabled = config.multiple && config.maxFiles != null &&
-            selected.size >= config.maxFiles && selIdx < 0
+                selected.size >= config.maxFiles && selIdx < 0
 
         imageView.alpha = if (isLimitDisabled) 0.38f else 1f
         badgeCircle.alpha = if (isLimitDisabled) 0.45f else 1f
